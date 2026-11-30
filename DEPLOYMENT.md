@@ -11,3 +11,13 @@ Health endpoint: /health/db. API documentation: /swagger. The Swagger server is 
 The bootstrap retains synchronized migration history. Existing unsupported legacy schemas stop startup for a reviewed migration rather than dropping tables. A failed migration prevents serving an incomplete deployment. Use a new dedicated database and synthetic demonstration accounts.
 
 Local verification: backend build passed with 0 warnings and 0 errors; 14 integration cases passed on real local MySQL; fresh database bootstrap and restart preserving 2 test users passed. This does not establish TiDB or public deployment success; verify those after connecting the accounts.
+
+## Public deployment verified on 2026-11-30
+
+Frontend: https://kairolabs-tf.vercel.app/login
+API: https://kairolabs-api-tf.onrender.com
+Swagger: https://kairolabs-api-tf.onrender.com/swagger
+
+Render is on the free service plan. TiDB Starter is MySQL-compatible, with spending limit 0; no paid disk or database service was contracted. Set AllowedHosts to kairolabs-api-tf.onrender.com;localhost;127.0.0.1 in addition to the existing environment variables. The first live deployment rejected the public hostname until this environment setting was applied.
+
+Real browser checks passed for invalid password rejection, valid login, dashboard data, establishment and devices. API /health/db and Swagger returned HTTP 200, and an independent TLS SQL query confirmed persisted synthetic demonstration records. Database credentials and JWT signing secrets remain private. Free Render instances can have a cold start after inactivity.
