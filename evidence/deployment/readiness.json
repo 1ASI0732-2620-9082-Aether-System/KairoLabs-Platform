@@ -1,0 +1,39 @@
+{
+  "date": "2026-11-30",
+  "public_deployment": "pending service account access",
+  "budget": "free only",
+  "database_target": "TiDB Cloud Starter MySQL-compatible, spending limit 0, approved by user",
+  "frontend_unit": {
+    "executed": 20,
+    "passed": 20,
+    "failed": 0
+  },
+  "frontend_build": "passed",
+  "frontend_npm_audit": {
+    "info": 0,
+    "low": 0,
+    "moderate": 0,
+    "high": 0,
+    "critical": 0,
+    "total": 0
+  },
+  "backend_build": {
+    "errors": 0,
+    "warnings": 0
+  },
+  "backend_integration": {
+    "executed": 14,
+    "passed": 14,
+    "failed": 0,
+    "database": "local MySQL",
+    "local_port_substitutions": true
+  },
+  "fresh_database_bootstrap": "passed",
+  "restart_preserves_data": "passed",
+  "tidb_connection": "not yet tested",
+  "cloud_access": {
+    "Vercel": "not confirmed",
+    "Render": "not confirmed",
+    "TiDB": "not confirmed"
+  }
+}

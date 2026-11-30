@@ -1,0 +1,37 @@
+services:
+  - type: web
+    name: kairolabs-api-tf
+    runtime: docker
+    plan: free
+    region: oregon
+    branch: codex/public-deployment
+    rootDir: backend/TechnoByteLambders.MediTrackSensor.Platform
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health/db
+    autoDeployTrigger: "off"
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: ASPNETCORE_URLS
+        value: http://0.0.0.0:8080
+      - key: Jwt__Secret
+        generateValue: true
+      - key: Jwt__Issuer
+        value: KairoLabs
+      - key: Jwt__Audience
+        value: KairoLabs
+      - key: Cors__AllowedOrigins
+        sync: false
+      - key: DATABASE_HOST
+        sync: false
+      - key: DATABASE_PORT
+        value: "4000"
+      - key: DATABASE_NAME
+        value: kairolabs_tf
+      - key: DATABASE_USER
+        sync: false
+      - key: DATABASE_PASSWORD
+        sync: false
+      - key: DATABASE_SSL_MODE
+        value: VerifyFull
