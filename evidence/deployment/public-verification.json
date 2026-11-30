@@ -1,0 +1,26 @@
+{
+  "date": "2026-11-30",
+  "frontend": "https://kairolabs-tf.vercel.app/login",
+  "backend": "https://kairolabs-api-tf.onrender.com",
+  "swagger": "https://kairolabs-api-tf.onrender.com/swagger",
+  "database": "TiDB Cloud Starter (MySQL-compatible), spending limit 0",
+  "frontend_protection": "disabled only for kairolabs-tf with explicit user approval",
+  "checks": {
+    "date": "2026-11-30",
+    "frontend_public_http": 200,
+    "api_db_health_http": 200,
+    "swagger_http": 200,
+    "database_connected": true,
+    "browser_checks": {
+      "wrong_password_rejected": "passed",
+      "valid_login": "passed",
+      "dashboard_data": "passed",
+      "establishment_visible": "passed",
+      "devices_visible": "passed"
+    },
+    "browser_error_logs": [],
+    "data": "synthetic demonstration only",
+    "database_counts_file": "public-evidence/tidb-record-counts.txt"
+  },
+  "scope": "Real public frontend -> Render API -> TiDB. Not an exhaustive security or regression certification."
+}
