@@ -21,9 +21,8 @@ public static class DatabaseMigrationExtensions
         EnsureAdminsTable(database);
         EnsureTransportsTable(database);
 
-        // If core tables are missing but history says migrated, reset and re-apply.
-        if (!TableExists(database, "users"))
-            database.ExecuteSqlRaw("DELETE FROM `__EFMigrationsHistory`");
+        // Preserve the history synchronized above, including bootstrap tables.
+        // Clearing it here would make EF recreate transports/admins on a fresh database.
 
         database.GetService<IMigrator>().Migrate();
     }
@@ -34,7 +33,7 @@ public static class DatabaseMigrationExtensions
             return;
 
         if (TableExists(database, "admins"))
-            database.ExecuteSqlRaw("DROP TABLE `admins`");
+            throw new InvalidOperationException("The admins table has an unsupported legacy schema. Apply a reviewed data-preserving migration before deployment.");
 
         const string migrationId = "20260704130000_AddAdminsTable";
 
@@ -66,7 +65,7 @@ public static class DatabaseMigrationExtensions
             return;
 
         if (TableExists(database, "transports"))
-            database.ExecuteSqlRaw("DROP TABLE `transports`");
+            throw new InvalidOperationException("The transports table has an unsupported legacy schema. Apply a reviewed data-preserving migration before deployment.");
 
         const string migrationId = "20260703042413_AddTransportsTable";
 

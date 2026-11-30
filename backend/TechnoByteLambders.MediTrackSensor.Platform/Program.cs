@@ -66,33 +66,32 @@ builder.Services.AddSwaggerGen(options =>
 {
     options.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo
     {
-        Title = "MediTrack Sensor API",
+        Title = "KairoLabs API",
         Version = "v1"
     });
     options.AddServer(new Microsoft.OpenApi.Models.OpenApiServer
     {
         Url = "https://medi-track-sensor-platform.onrender.com",
-        Description = "Render (producción)"
+        Description = "Render (producciÃ³n)"
     });
     options.OperationFilter<SwaggerEndpointDocumentationFilter>();
     options.DocumentFilter<SwaggerInfrastructureFilter>();
 });
 
+var allowedOrigins = (builder.Configuration["Cors:AllowedOrigins"]
+    ?? "http://localhost:5173,http://localhost:4173,https://kairo-labs-frontend.vercel.app,https://medi-track-sensor-frontend.vercel.app")
+    .Split([',', ';'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+foreach (var origin in allowedOrigins)
+{
+    if (!Uri.TryCreate(origin, UriKind.Absolute, out var uri) ||
+        (uri.Scheme != "https" && !(uri.Scheme == "http" && uri.IsLoopback)) ||
+        uri.AbsolutePath != "/" || !string.IsNullOrEmpty(uri.Query) || !string.IsNullOrEmpty(uri.Fragment))
+        throw new InvalidOperationException("Cors:AllowedOrigins must contain exact HTTPS origins or local HTTP origins.");
+}
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy("FrontendPolicy", policy =>
-    {
-        policy
-            .WithOrigins(
-                "http://localhost:5173",
-                "http://localhost:4173",
-                "https://kairo-labs-frontend.vercel.app",
-                "https://medi-track-sensor-frontend.vercel.app"
-            )
-            .AllowAnyHeader()
-            .AllowAnyMethod()
-            .AllowCredentials();
-    });
+    options.AddPolicy("FrontendPolicy", policy => policy
+        .WithOrigins(allowedOrigins).AllowAnyHeader().AllowAnyMethod().AllowCredentials());
 });
 
 var jwtSecret = builder.Configuration["Jwt:Secret"]
@@ -202,7 +201,7 @@ app.MapGet("/health/db", async (AppDbContext db, ILogger<Program> logger) =>
     {
         logger.LogError(ex, "Database health check failed.");
         return Results.Json(
-            new { status = "unhealthy", database = "error", detail = ex.Message },
+            new { status = "unhealthy", database = "error" },
             statusCode: 503);
     }
 }).AllowAnonymous().ExcludeFromDescription();
@@ -229,29 +228,11 @@ using (var scope = app.Services.CreateScope())
         catch (Exception ex)
         {
             logger.LogError(ex, "Database migration failed after {Attempt} attempts.", attempt);
+            throw;
         }
     }
 }
 
-app.Lifetime.ApplicationStarted.Register(() =>
-{
-    _ = Task.Run(() =>
-    {
-        try
-        {
-            using var scope = app.Services.CreateScope();
-            var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
-            var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-            context.Database.ApplyPendingMigrations();
-            logger.LogInformation("Database migrations verified after startup.");
-        }
-        catch (Exception ex)
-        {
-            var logger = app.Services.GetRequiredService<ILogger<Program>>();
-            logger.LogError(ex, "Database migration verification failed.");
-        }
-    });
-});
 
 app.UseGlobalExceptionHandler();
 
@@ -267,7 +248,7 @@ app.UseSwaggerUI(options =>
 {
     options.SwaggerEndpoint("/swagger/v1/swagger.json", "MediTrack Sensor API v1");
     options.RoutePrefix = "swagger";
-    options.DocumentTitle = "MediTrack Sensor — REST API";
+    options.DocumentTitle = "MediTrack Sensor â€” REST API";
     options.DocExpansion(Swashbuckle.AspNetCore.SwaggerUI.DocExpansion.List);
     options.DisplayRequestDuration();
 });

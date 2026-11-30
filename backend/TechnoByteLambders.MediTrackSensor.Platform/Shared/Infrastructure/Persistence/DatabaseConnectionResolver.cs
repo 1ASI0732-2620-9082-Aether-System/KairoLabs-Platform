@@ -92,11 +92,18 @@ public static class DatabaseConnectionResolver
                 || p[0].Equals("host", StringComparison.OrdinalIgnoreCase))
             ?.ElementAtOrDefault(1);
 
-        // Render private MySQL uses internal hostnames like "mysql-abc" (no dots) — no SSL.
+        // Render private MySQL uses internal hostnames like "mysql-abc" (no dots) â€” no SSL.
         var sslMode = !string.IsNullOrEmpty(server) && !server.Contains('.')
             ? "SslMode=None"
             : "SslMode=Preferred";
 
+        var configuredSslMode = Environment.GetEnvironmentVariable("DATABASE_SSL_MODE");
+        if (!string.IsNullOrWhiteSpace(configuredSslMode))
+        {
+            if (!Enum.TryParse<MySql.Data.MySqlClient.MySqlSslMode>(configuredSslMode, true, out var parsedSslMode))
+                throw new InvalidOperationException("DATABASE_SSL_MODE is not a valid MySQL SSL mode.");
+            sslMode = $"SslMode={parsedSslMode}";
+        }
         AddIfMissing(sslMode);
         AddIfMissing("CharSet=utf8mb4");
         AddIfMissing("AllowPublicKeyRetrieval=true");
